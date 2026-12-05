@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 · 星衡云财务</title>
+<style>
+  :root {
+    --ink: #17233b;
+    --ink-soft: #5a6478;
+    --ink-faint: #8b93a4;
+    --brand: #2f5bd7;
+    --brand-deep: #24479f;
+    --brand-ink: #101d3d;
+    --panel: #0d1730;
+    --panel-line: rgba(255,255,255,.14);
+    --error: #c93838;
+    --ok: #1d8a54;
+    --line: #d8dde7;
+    --bg: #f4f6fa;
+    --radius: 10px;
+    --control-h: 46px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .shell {
+    display: grid;
+    grid-template-columns: minmax(360px, 44%) 1fr;
+    min-height: 100vh;
+  }
+
+  /* ---------- 左侧品牌区 ---------- */
+  .brand {
+    background: linear-gradient(160deg, var(--panel) 0%, #14245a 130%);
+    color: #eef2fb;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 56px 64px;
+    position: relative;
+  }
+  .brand::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(700px 420px at -10% 110%, rgba(47,91,215,.35), transparent 65%);
+    pointer-events: none;
+  }
+  .brand > * { position: relative; }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+  .logo-mark {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    background: var(--brand);
+    display: grid; place-items: center;
+    font-size: 15px; font-weight: 700;
+    color: #fff;
+  }
+  .brand-hero { max-width: 420px; }
+  .brand-hero h1 {
+    font-size: 34px;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: .5px;
+    margin-bottom: 16px;
+  }
+  .brand-hero p {
+    color: #b9c3dc;
+    font-size: 15px;
+    margin-bottom: 40px;
+  }
+  .points { list-style: none; display: grid; gap: 22px; }
+  .points li { display: flex; gap: 14px; align-items: flex-start; }
+  .points .dot {
+    flex: none;
+    width: 26px; height: 26px;
+    margin-top: 2px;
+    border-radius: 50%;
+    border: 1px solid var(--panel-line);
+    display: grid; place-items: center;
+  }
+  .points .dot svg { width: 13px; height: 13px; stroke: #9fb4e8; }
+  .points strong { display: block; font-size: 15px; font-weight: 600; color: #e7ecf9; }
+  .points span { font-size: 13px; color: #9aa6c6; }
+  .brand-foot {
+    font-size: 12px;
+    color: #7d8aab;
+    border-top: 1px solid var(--panel-line);
+    padding-top: 20px;
+  }
+
+  /* ---------- 右侧表单区 ---------- */
+  .form-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 32px;
+  }
+  .form-card { width: 100%; max-width: 400px; }
+  .form-head h2 { font-size: 26px; font-weight: 600; }
+  .form-head p { color: var(--ink-soft); font-size: 14px; margin: 6px 0 32px; }
+
+  .field { margin-bottom: 20px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 7px;
+  }
+  .control {
+    position: relative;
+  }
+  .control input {
+    width: 100%;
+    height: var(--control-h);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    padding: 0 14px;
+    font-size: 15px;
+    color: var(--ink);
+    font-family: inherit;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .control input:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(47,91,215,.16);
+  }
+  .control.has-toggle input { padding-right: 46px; }
+  .toggle-pass {
+    position: absolute;
+    right: 6px; top: 50%;
+    transform: translateY(-50%);
+    width: 36px; height: 34px;
+    border: 0; background: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: grid; place-items: center;
+    color: var(--ink-faint);
+  }
+  .toggle-pass:hover { color: var(--ink-soft); background: #f0f2f7; }
+  .toggle-pass:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .toggle-pass svg { width: 19px; height: 19px; }
+
+  .field.invalid input {
+    border-color: var(--error);
+    box-shadow: 0 0 0 3px rgba(201,56,56,.12);
+  }
+  .field .hint {
+    display: none;
+    font-size: 12.5px;
+    color: var(--error);
+    margin-top: 6px;
+  }
+  .field.invalid .hint { display: block; }
+  .field .hint .ok { color: var(--ok); }
+
+  .row-aux {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 4px 0 24px;
+    font-size: 13.5px;
+  }
+  .remember { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); cursor: pointer; }
+  .remember input {
+    width: 16px; height: 16px;
+    accent-color: var(--brand);
+    cursor: pointer;
+  }
+  .remember:focus-within { color: var(--ink); }
+  a.link {
+    color: var(--brand);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  a.link:hover { text-decoration: underline; }
+
+  .btn-login {
+    width: 100%;
+    height: var(--control-h);
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--brand);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-login:hover:not(:disabled) { background: var(--brand-deep); }
+  .btn-login:focus-visible { outline: 2px solid var(--brand-deep); outline-offset: 2px; }
+  .btn-login:disabled { opacity: .65; cursor: default; }
+
+  .form-msg {
+    display: none;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    font-size: 13.5px;
+  }
+  .form-msg.error {
+    display: block;
+    background: #fdeeee;
+    color: var(--error);
+    border: 1px solid #f2caca;
+  }
+  .form-msg.success {
+    display: block;
+    background: #eaf6f0;
+    color: var(--ok);
+    border: 1px solid #c4e6d5;
+  }
+
+  .demo-tip {
+    margin-top: 28px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    background: #fafbfd;
+  }
+  .demo-tip code {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    background: #eef1f7;
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--ink);
+  }
+  .foot-links {
+    margin-top: 28px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip: rect(0 0 0 0);
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .brand { padding: 40px 28px; min-height: auto; gap: 32px; }
+    .brand-hero h1 { font-size: 26px; }
+    .brand-hero p { margin-bottom: 24px; }
+    .brand-foot { padding-top: 16px; }
+    .form-side { padding: 40px 20px 56px; }
+  }
+  @media (max-width: 480px) {
+    .points { gap: 16px; }
+    .form-card { max-width: none; }
+  }
+</style>
+</head>
+<body>
+<main class="shell">
+  <!-- 左侧品牌区(演示内容) -->
+  <aside class="brand">
+    <div class="logo">
+      <span class="logo-mark" aria-hidden="true">衡</span>
+      <span>星衡云财务</span>
+    </div>
+    <div class="brand-hero">
+      <h1>让每一张凭证<br>都有据可查</h1>
+      <p>面向成长型企业的财务中台:凭证、报表、往来核销一体化,月末结账不再靠人肉对账。</p>
+      <ul class="points">
+        <li>
+          <span class="dot" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <div><strong>自动对账</strong><span>银行流水与凭证秒级匹配,差异项一键定位</span></div>
+        </li>
+        <li>
+          <span class="dot" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <div><strong>多维报表</strong><span>科目、项目、部门三个口径同时出表,可回溯到单据</span></div>
+        </li>
+        <li>
+          <span class="dot" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <div><strong>权限留痕</strong><span>每一步操作有审计记录,满足内控与年审要求</span></div>
+        </li>
+      </ul>
+    </div>
+    <p class="brand-foot">© 2026 星衡云财务(演示站点,品牌与数据均为示例)</p>
+  </aside>
+
+  <!-- 右侧登录表单 -->
+  <section class="form-side">
+    <div class="form-card">
+      <header class="form-head">
+        <h2>登录账户</h2>
+        <p>输入你的账号信息,进入工作台</p>
+      </header>
+
+      <form id="loginForm" novalidate>
+        <div class="field" id="fieldAccount">
+          <label for="account">账号</label>
+          <div class="control">
+            <input type="text" id="account" name="account"
+                   autocomplete="username" inputmode="email"
+                   placeholder="name@company.com" aria-describedby="accountHint">
+          </div>
+          <p class="hint" id="accountHint"></p>
+        </div>
+
+        <div class="field" id="fieldPassword">
+          <label for="password">密码</label>
+          <div class="control has-toggle">
+            <input type="password" id="password" name="password"
+                   autocomplete="current-password"
+                   placeholder="请输入密码" aria-describedby="passwordHint">
+            <button type="button" class="toggle-pass" id="togglePass"
+                    aria-label="显示密码" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <p class="hint" id="passwordHint"></p>
+        </div>
+
+        <div class="row-aux">
+          <label class="remember">
+            <input type="checkbox" name="remember"> 记住账号
+          </label>
+          <a class="link" href="#" id="forgotLink">忘记密码?</a>
+        </div>
+
+        <button type="submit" class="btn-login" id="btnLogin">登 录</button>
+
+        <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+      </form>
+
+      <p class="foot-links">还没有账户?<a class="link" href="#">联系管理员开通</a></p>
+
+      <div class="demo-tip">
+        演示账号:<code>demo@xingheng.cn</code> / 密码:<code>Passw0rd!</code>
+        <br>本页为前端演示,登录仅为本地模拟,不会发起真实请求。
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var form = document.getElementById("loginForm");
+  var account = document.getElementById("account");
+  var password = document.getElementById("password");
+  var fieldAccount = document.getElementById("fieldAccount");
+  var fieldPassword = document.getElementById("fieldPassword");
+  var accountHint = document.getElementById("accountHint");
+  var passwordHint = document.getElementById("passwordHint");
+  var btn = document.getElementById("btnLogin");
+  var formMsg = document.getElementById("formMsg");
+  var togglePass = document.getElementById("togglePass");
+  var forgotLink = document.getElementById("forgotLink");
+
+  var DEMO_USER = "demo@xingheng.cn";
+  var DEMO_PASS = "Passw0rd!";
+  var submitting = false;
+
+  // 校验规则与修复提示
+  function validateAccount(showOk) {
+    var v = account.value.trim();
+    if (!v) {
+      setField(fieldAccount, accountHint, false, "请输入账号(邮箱或手机号)");
+      return false;
+    }
+    var okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    var okPhone = /^1\d{10}$/.test(v);
+    if (!okEmail && !okPhone) {
+      setField(fieldAccount, accountHint, false, "账号格式不正确,请输入邮箱或手机号");
+      return false;
+    }
+    setField(fieldAccount, accountHint, showOk, "格式正确");
+    return true;
+  }
+
+  function validatePassword() {
+    var v = password.value;
+    if (!v) {
+      setField(fieldPassword, passwordHint, false, "请输入密码");
+      return false;
+    }
+    if (v.length < 6) {
+      setField(fieldPassword, passwordHint, false, "密码至少 6 位,请补充后重试");
+      return false;
+    }
+    return true;
+  }
+
+  function setField(field, hint, ok, text) {
+    if (text == null) {
+      field.classList.remove("invalid");
+      hint.textContent = "";
+      return;
+    }
+    if (ok) {
+      field.classList.remove("invalid");
+      hint.innerHTML = '<span class="ok"></span>';
+      hint.firstChild.textContent = text;
+    } else {
+      field.classList.add("invalid");
+      hint.textContent = text;
+    }
+  }
+
+  // 失焦时内联校验;输入时清除错误,保留已填内容
+  account.addEventListener("blur", function () { if (account.value) validateAccount(false); });
+  password.addEventListener("blur", function () { if (password.value) validatePassword(); });
+  account.addEventListener("input", function () { setField(fieldAccount, accountHint); });
+  password.addEventListener("input", function () { setField(fieldPassword, passwordHint); });
+
+  // 密码可见切换
+  togglePass.addEventListener("click", function () {
+    var show = password.type === "password";
+    password.type = show ? "text" : "password";
+    togglePass.setAttribute("aria-pressed", String(show));
+    togglePass.setAttribute("aria-label", show ? "隐藏密码" : "显示密码");
+    password.focus();
+  });
+
+  // 忘记密码:演示提示,不做真实跳转
+  forgotLink.addEventListener("click", function (e) {
+    e.preventDefault();
+    showMsg("error", "演示页面未接入找回密码流程,请联系管理员重置。");
+  });
+
+  function showMsg(type, text) {
+    formMsg.className = "form-msg " + type;
+    formMsg.textContent = text;
+  }
+
+  function setLoading(on) {
+    submitting = on;
+    btn.disabled = on;
+    btn.textContent = on ? "正在登录…" : "登 录";
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (submitting) return; // 防重复提交
+
+    var okA = validateAccount(false);
+    var okP = validatePassword();
+    if (!okA || !okP) {
+      showMsg("error", "有信息未填写或格式有误,请按提示修改后重试。");
+      (!okA ? account : password).focus();
+      return;
+    }
+
+    formMsg.className = "form-msg";
+    setLoading(true);
+
+    // 模拟登录:成功后展示确认状态(演示,无真实后端)
+    window.setTimeout(function () {
+      setLoading(false);
+      if (account.value.trim() === DEMO_USER && password.value === DEMO_PASS) {
+        showMsg("success", "登录成功(演示),即将进入工作台…" );
+      } else {
+        showMsg("error", "账号或密码不正确。可使用下方演示账号重试,输入内容已为你保留。");
+        password.select();
+        password.focus();
+      }
+    }, 900);
+  });
+})();
+</script>
+</body>
+</html>
